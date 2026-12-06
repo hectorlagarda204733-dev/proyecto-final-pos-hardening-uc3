@@ -45,8 +45,8 @@ public class AuthControlador {
         String username = credenciales.get("username");
         String password = credenciales.get("password");
 
-        // VULNERABILIDAD: se escribe la contrasena en el log en texto plano
-        log.info("Intento de login username={} password={}", username, password);
+        // Registrar solo el identificador, nunca la contraseña.
+        log.info("Intento de login username={}", username);
 
         Authentication autenticacion = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(username, password));
