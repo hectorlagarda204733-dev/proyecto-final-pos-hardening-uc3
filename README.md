@@ -6,7 +6,8 @@ siguen siendo vulnerables. No exponerlo a internet ni usar datos reales.
 
 Backend Java 21 / Spring Boot, frontend React / Vite, MySQL en Docker Compose.
 La vulnerabilidad nueva V-04 se documenta en el informe: registro de
-contraseñas en el log del login. Su corrección se realizó mediante PR.
+contraseñas en el log del login. La rama y el PR de corrección se
+documentan en el informe, junto con su estado real.
 
 ## Ejecutar localmente
 
