@@ -1,0 +1,32 @@
+name: Staging local efimero
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging:
+    name: smoke
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+      MYSQL_APP_PASSWORD: ${{ secrets.MYSQL_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Validar secretos sin imprimirlos
+        run: test -n "$MYSQL_ROOT_PASSWORD" && test -n "$MYSQL_APP_PASSWORD"
+      - name: Validar compose y desplegar solo en el runner
+        run: |
+          docker compose config -q
+          docker compose up --build -d
+      - name: Smoke test de salud
+        run: |
+          for n in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8180/api/salud; then exit 0; fi
+            sleep 10
+          done
+          docker compose ps
+          exit 1
+      - name: Desmontar staging efimero (no es produccion)
+        if: always()
+        run: docker compose down

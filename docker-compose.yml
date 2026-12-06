@@ -1,0 +1,86 @@
+name: pv-proyecto-final-lab
+
+services:
+
+  mysql:
+    image: mysql:8.4
+    container_name: pv-practica-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configurar MYSQL_ROOT_PASSWORD en .env local}
+      MYSQL_DATABASE: punto_venta
+      MYSQL_USER: ${MYSQL_APP_USER:-app}
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Configurar MYSQL_APP_PASSWORD en .env local}
+    command: >
+      --local-infile=1
+      --log-bin-trust-function-creators=1
+      --skip-name-resolve=0
+    ports:
+      - "127.0.0.1:3317:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - pv-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pv-practica-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/punto_venta?useSSL=false&allowPublicKeyRetrieval=true
+      MYSQL_APP_USER: ${MYSQL_APP_USER:-app}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:?Configurar MYSQL_APP_PASSWORD en .env local}
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./backend/logs:/app/logs
+      - ./backend/uploads:/app/uploads
+    networks:
+      - pv-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pv-practica-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:5183:80"
+    networks:
+      - pv-net
+
+  adminer:
+    image: adminer:5
+    container_name: pv-practica-adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      - "127.0.0.1:8181:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - pv-net
+
+volumes:
+  mysql-data:
+
+networks:
+  pv-net:
+    driver: bridge
