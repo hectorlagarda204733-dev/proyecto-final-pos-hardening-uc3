@@ -3,6 +3,8 @@
 Base: `Entrega_Pentesting/codigo_modificado` de UC2 (tres casos corregidos).
 Proyecto académico **solo para pruebas locales**; otras rutas del POS
 siguen siendo vulnerables. No exponerlo a internet ni usar datos reales.
+`database/seed.sql` contiene usuarios y contraseñas ficticias conocidas;
+**no son credenciales seguras**.
 
 Backend Java 21 / Spring Boot, frontend React / Vite, MySQL en Docker Compose.
 La vulnerabilidad nueva V-04 se documenta en el informe: registro de
