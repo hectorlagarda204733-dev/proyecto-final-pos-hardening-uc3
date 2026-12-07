@@ -1,8 +1,7 @@
-# Proyecto final · Punto de venta (laboratorio)
+# Avance proyecto final · Punto de venta (laboratorio)
 
 Base: `Entrega_Pentesting/codigo_modificado` de UC2 (tres casos corregidos).
-Proyecto académico **solo para pruebas locales**; otras rutas del POS
-siguen siendo vulnerables. No exponerlo a internet ni usar datos reales.
+Proyecto 
 
 Backend Java 21 / Spring Boot, frontend React / Vite, MySQL en Docker Compose.
 La vulnerabilidad nueva V-04 se documenta en el informe: registro de
@@ -29,11 +28,12 @@ contraseñas en el log del login. Su corrección se realizó mediante PR.
 - `main` debe recibir cambios por PR. Un solo propietario **no puede
   aprobar sus propios PR**; el informe registra esa limitación.
 
-## Alcance honesto
+## Alcance de las vulnerabilidades.
 
 V-01: impedir autorregistro ADMIN. V-02: parametrizar la búsqueda de
 usuarios. V-03: no aceptar precio/discount del cliente. V-04: no registrar
-la contraseña en texto plano. Permanecen otros hallazgos deliberados:
-contraseñas de usuarios en claro, endpoints de configuración, pagos,
-autorización insuficiente y más SQLi. **No es una aplicación lista para
-producción**, aunque se haya reforzado el repositorio y el pipeline.
+la contraseña en texto plano. 
+
+
+## Problemas.
+Dejé el README básico en la rama del PR #1. main aún no recibe ese cambio ni V-04 porque la protección exige aprobación de otra persona y como estoy yo solo, preferí no simularlo. 
